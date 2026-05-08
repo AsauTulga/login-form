@@ -1,122 +1,147 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useState } from "react";
+import "./App.css";
+
+type LoginForm = {
+  email: string;
+  password: string;
+};
+
+type FormErrors = {
+  email?: string;
+  password?: string;
+};
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [form, setForm] = useState<LoginForm>({
+    email: "",
+    password: "",
+  });
+
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [successMessage, setSuccessMessage] = useState<string>("");
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const upperCaseRegex = /[A-Z]/;
+  const symbolRegex = /[^A-Za-z0-9]/;
+
+  const getPasswordStrength = (password: string): number => {
+    let strength = 0;
+
+    if (password.length > 0) strength += 25;
+    if (password.length > 8) strength += 25;
+    if (upperCaseRegex.test(password)) strength += 25;
+    if (symbolRegex.test(password)) strength += 25;
+
+    return strength;
+  };
+
+  const passwordStrength = getPasswordStrength(form.password);
+
+  const getStrengthText = (): string => {
+    if (passwordStrength === 0) return "";
+    if (passwordStrength <= 25) return "Слабый пароль";
+    if (passwordStrength <= 50) return "Средний пароль";
+    if (passwordStrength <= 75) return "Хороший пароль";
+    return "Сильный пароль";
+  };
+
+  const validateForm = (): boolean => {
+    const newErrors: FormErrors = {};
+
+    if (!form.email.trim()) {
+      newErrors.email = "Email обязателен";
+    } else if (!emailRegex.test(form.email)) {
+      newErrors.email = "Введите корректный Email";
+    }
+
+    if (!form.password.trim()) {
+      newErrors.password = "Пароль обязателен";
+    } else if (form.password.length <= 8) {
+      newErrors.password = "Пароль должен быть более 8 символов";
+    } else if (!upperCaseRegex.test(form.password)) {
+      newErrors.password = "Пароль должен содержать хотя бы одну большую букву";
+    } else if (!symbolRegex.test(form.password)) {
+      newErrors.password = "Пароль должен содержать хотя бы один символ";
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    setSuccessMessage("");
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const isValid = validateForm();
+
+    if (!isValid) {
+      return;
+    }
+
+    setSuccessMessage("Форма успешно отправлена!");
+
+    console.log("Login form:", form);
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="page">
+      <form className="login-card" onSubmit={handleSubmit}>
+        <h1>Форма логина</h1>
 
-      <div className="ticks"></div>
+        <div className="form-group">
+          <label>Email</label>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+          <input
+            type="email"
+            name="email"
+            value={form.email}
+            onChange={handleChange}
+            placeholder="example@mail.com"
+          />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+          {errors.email && <p className="error">{errors.email}</p>}
+        </div>
+
+        <div className="form-group">
+          <label>Пароль</label>
+
+          <input
+            type="password"
+            name="password"
+            value={form.password}
+            onChange={handleChange}
+            placeholder="Введите пароль"
+          />
+
+          <div className="progress">
+            <div
+              className="progress-fill"
+              style={{ width: `${passwordStrength}%` }}
+            />
+          </div>
+
+          <p className="strength-text">{getStrengthText()}</p>
+
+          {errors.password && <p className="error">{errors.password}</p>}
+        </div>
+
+        <button type="submit">Войти</button>
+
+        {successMessage && <p className="success">{successMessage}</p>}
+      </form>
+    </div>
+  );
 }
 
-export default App
+export default App;
